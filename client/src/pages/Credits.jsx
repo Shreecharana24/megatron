@@ -12,9 +12,7 @@ const Credits = () => {
 
   const fetchPlans = async () => {
    try {
-    const { data } = await axios.get('/api/credit/plan', {
-      headers: { Authorization: token }
-    })
+    const { data } = await axios.get('/api/credit/plan')
     if (data.success){
       setPlans(data.plans)
     }else{
@@ -28,7 +26,7 @@ const Credits = () => {
 
       const purchasePlan = async (planId) => {
         try {
-          const { data } = await axios.post('/api/credit/purchase', {planId}, {headers: { Authorization: token }})
+          const { data } = await axios.post('/api/credit/purchase', {planId}, {headers: { Authorization: `Bearer ${token}` }})
           if (data.success) {
             window.location.href = data.url
           }else{

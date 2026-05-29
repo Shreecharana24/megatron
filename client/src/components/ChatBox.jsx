@@ -21,12 +21,13 @@ const ChatBox = () => {
     try {
       e.preventDefault() 
       if(!user) return toast('Login to send message')
+      if(!selectedChat) return toast.error('No chat selected')
         setLoading(true)
         const promptCopy = prompt
         setPrompt('')
         setMessages(prev => [...prev, {role: 'user', content: prompt, timestamp: Date.now(), isImage: false }])
 
-        const {data} = await axios.post(`/api/message/${mode}`, {chatId: selectedChat._id, prompt, isPublished}, {headers: { Authorization: token }})
+        const {data} = await axios.post(`/api/message/${mode}`, {chatId: selectedChat._id, prompt, isPublished}, {headers: { Authorization: `Bearer ${token}` }})
 
         if(data.success){
           setMessages(prev => [...prev, data.reply])
@@ -43,7 +44,6 @@ const ChatBox = () => {
     } catch (error) {
       toast.error(error.message)
     }finally{
-      setPrompt('')
       setLoading(false)
     }
   }

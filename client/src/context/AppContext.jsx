@@ -28,7 +28,12 @@ export const AppContextProvider = ({ children })=>{
             toast.error(data.message)
            }
         } catch (error) {
-            toast.error(error.message)
+            if (error.response?.status === 401) {
+                localStorage.removeItem('token')
+                setToken(null)
+            } else {
+                toast.error(error.message)
+            }
         }finally{
             setLoadingUser(false)
         }
@@ -38,23 +43,22 @@ export const AppContextProvider = ({ children })=>{
         try {
             if(!user) return toast('Login to create a new chat')
             navigate('/')
-             await axios.get('/api/chat/create', {headers: {Authorization: token}})
-             await fetchUsersChats()
-        } catch (error) {
+            await axios.post('/api/chat/create', {}, {headers: {Authorization: token}})
+        }catch (error) {
             toast.error(error.message)
         }
     }
 
 
-    const fetchUsersChats = async () => {
+    const fetchUsersChats = async (isRetry = false) => {
        try {
         const {data} = await axios.get('/api/chat/get', { headers: { Authorization: token}})
         if(data.success){
             setChats(data.chats)
             // If the user has no chats, create one
-            if(data.chats.length === 0){
+            if(data.chats.length === 0 && !isRetry){
                 await createNewChat();
-                return fetchUsersChats()
+                return fetchUsersChats(true)
             }else{
                 setSelectedChat(data.chats[0])
             }
